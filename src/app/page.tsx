@@ -1,7 +1,7 @@
 import {
   AuthorsSection,
-  FAQSection,
   FeaturesSection,
+  FeedbackForm,
   HeroSection,
   MoreFeaturesSection,
 } from "@/features/landing-page";
@@ -13,7 +13,7 @@ export default function LandingPage() {
       <FeaturesSection />
       <MoreFeaturesSection />
       <AuthorsSection />
-      <FAQSection />
+      <FeedbackForm />
     </div>
   );
 }
