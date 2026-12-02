@@ -11,7 +11,6 @@ import {
 } from "@/features/resources";
 import type {
   CreatableResource,
-  EditableResource,
   RoutableResource,
 } from "@/features/resources/types";
 import {
@@ -26,9 +25,7 @@ import type { SearchParameters } from "@/types/components";
 import { fetchPaginatedResources } from "../api/fetch-paginated-resources";
 import { InfiniteScroller } from "./infinite-scroller";
 
-export async function AbstractResourceList<
-  T extends CreatableResource & EditableResource,
->({
+export async function AbstractResourceList<T extends CreatableResource>({
   resource,
   searchParams,
   sortableFields = [],

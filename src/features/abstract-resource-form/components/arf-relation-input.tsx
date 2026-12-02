@@ -292,7 +292,7 @@ export function ArfRelationInput<
   if (isRelationOrderable) {
     multiselect = (
       <OrderableMultiSelect
-        resourceRelation={resourceRelation as OrderableResource}
+        resourceRelation={resourceRelation}
         items={sortedQueriedRelations as ResourceDataType<OrderableResource>[]}
         multiSelectProps={multiSelectProps}
       />
