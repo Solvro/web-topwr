@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { get } from "react-hook-form";
 import type { Control } from "react-hook-form";
 import { toast } from "sonner";
@@ -15,6 +16,7 @@ import {
   RelationType,
   getResourceMetadata,
   getResourcePk,
+  getResourcePkValue,
   getResourceQueryName,
   isOrderableResource,
 } from "@/features/resources";
@@ -31,16 +33,18 @@ import type {
   XToManyResource,
 } from "@/features/resources/types";
 import type { ResourceFormProps, ResourceRelations } from "@/types/components";
-import { sanitizeId, toTitleCase } from "@/utils";
+import { capitalizeFirstLetter, sanitizeId } from "@/utils";
 
 import { useArfRelation } from "../hooks/use-arf-relation";
 import { useArfRelationMutation } from "../hooks/use-arf-relation-mutation";
 import { useArfSheet } from "../hooks/use-arf-sheet";
+import { getItemPivotOrder } from "../utils/get-item-pivot-order";
 import { getMutationConfig } from "../utils/get-mutation-config";
 import { isExistingItem } from "../utils/is-existing-item";
 import { ArfInput } from "./arf-input";
 import { ArfPivotData } from "./arf-pivot-data";
 import { OrderableMultiSelect } from "./orderable-multi-select";
+import { OrderablePivotMultiSelect } from "./orderable-pivot-multi-select";
 
 export function ArfRelationInput<
   T extends Resource,
@@ -85,8 +89,13 @@ export function ArfRelationInput<
     plural: declineNoun(resourceRelation, { plural: true }),
   };
   const isEditing = isExistingItem(resource, defaultValues);
-  if (relationDefinition.type === RelationType.ManyToOne) {
-    const selectLabel = toTitleCase(relationDeclined.singular.nominative);
+  if (
+    relationDefinition.type === RelationType.ManyToOne ||
+    relationDefinition.type === RelationType.OneToOne
+  ) {
+    const selectLabel = capitalizeFirstLetter(
+      relationDeclined.singular.nominative,
+    );
     return (
       <FormField
         control={control}
@@ -111,12 +120,12 @@ export function ArfRelationInput<
       />
     );
   }
-  const inputLabel = toTitleCase(relationDeclined.plural.nominative);
+  const inputLabel = capitalizeFirstLetter(relationDeclined.plural.nominative);
   if (!isEditing) {
     return (
       <PendingInput
         label={inputLabel}
-        message={`${toTitleCase(relationDeclined.plural.accusative)} można dodać po utworzeniu ${declensions.genitive}.`}
+        message={`${capitalizeFirstLetter(relationDeclined.plural.accusative)} można dodać po utworzeniu ${declensions.genitive}.`}
       />
     );
   }
@@ -129,25 +138,42 @@ export function ArfRelationInput<
   const unsafeQueriedRelations = defaultValues[
     getResourceQueryName(resourceRelation as XToManyResource)
   ] as ResourceDataType<L>[] | undefined;
+
   if (unsafeQueriedRelations == null) {
-    // TODO: ensure this never happens
-    logger.error(
-      {
-        resource,
-        relation: resourceRelation,
-        defaultValues,
-      },
-      "Expected relation values to be present in defaultValues but they are missing.",
-      "This is a bug - please report to Konrad Guzek.",
+    logger.warn(
+      { resource, relation: resourceRelation },
+      "Relation values missing in parent payload. Falling back to manual filtering of allRelatedData.",
     );
   }
-  const queriedRelations = unsafeQueriedRelations ?? [];
-  const isRelationOrderable = isOrderableResource(resourceRelation);
+
+  const parentPkValue = getResourcePkValue(resource, defaultValues);
+  const fallbackRelations = Object.values(allRelatedData).filter(
+    (item) =>
+      sanitizeId(String(get(item, relationDefinition.foreignKey))) ===
+      parentPkValue,
+  ) as ResourceDataType<L>[];
+
+  const queriedRelations = unsafeQueriedRelations ?? fallbackRelations;
+  const isRelationOrderable =
+    isOrderableResource(resourceRelation) &&
+    relationDefinition.type !== RelationType.ManyToMany;
+  const isPivotOrderable =
+    relationDefinition.type === RelationType.ManyToMany &&
+    relationDefinition.orderable === true;
   const sortedQueriedRelations = isRelationOrderable
     ? [...queriedRelations].toSorted((a, b) =>
         "order" in a && "order" in b ? a.order - b.order : 1,
       )
-    : queriedRelations;
+    : isPivotOrderable
+      ? [...queriedRelations].toSorted((a, b) => {
+          const orderA = getItemPivotOrder(a);
+          const orderB = getItemPivotOrder(b);
+          if (orderA !== undefined && orderB !== undefined) {
+            return orderA - orderB;
+          }
+          return 1;
+        })
+      : queriedRelations;
   const selectedValues = sortedQueriedRelations.flatMap((item) => {
     const value = get(item, primaryKeyField, null) as ResourcePk | null;
     return value == null ? [] : String(value);
@@ -262,16 +288,29 @@ export function ArfRelationInput<
     defaultValue: [...new Set(selectedValues)],
   } satisfies React.ComponentProps<typeof MultiSelect>;
 
-  const multiselect = isRelationOrderable ? (
-    <OrderableMultiSelect
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- type guard doesn't narrow generics
-      resourceRelation={resourceRelation as OrderableResource}
-      items={sortedQueriedRelations as ResourceDataType<OrderableResource>[]}
-      multiSelectProps={multiSelectProps}
-    />
-  ) : (
-    <MultiSelect {...multiSelectProps} />
-  );
+  let multiselect: ReactNode;
+  if (isRelationOrderable) {
+    multiselect = (
+      <OrderableMultiSelect
+        resourceRelation={resourceRelation}
+        items={sortedQueriedRelations as ResourceDataType<OrderableResource>[]}
+        multiSelectProps={multiSelectProps}
+      />
+    );
+  } else if (isPivotOrderable && relationDefinition.pivotData != null) {
+    multiselect = (
+      <OrderablePivotMultiSelect
+        resource={resource}
+        resourceRelation={resourceRelation}
+        endpoint={endpoint}
+        pivotData={relationDefinition.pivotData}
+        items={sortedQueriedRelations}
+        multiSelectProps={multiSelectProps}
+      />
+    );
+  } else {
+    multiselect = <MultiSelect {...multiSelectProps} />;
+  }
   return relationDefinition.type === RelationType.ManyToMany ? (
     // TODO: allow m:n relation inputs to be immutable
     <Label className="flex-col items-start">

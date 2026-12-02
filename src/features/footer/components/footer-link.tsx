@@ -3,10 +3,11 @@ import Image from "next/image";
 import type { LinkProps } from "next/link";
 
 import { Link } from "@/components/core/link";
+import type { ImageTuple } from "@/types/components";
 
 import { DEFAULT_IMAGE_HEIGHT } from "../constants";
 import { constructImages } from "../lib/construct-images";
-import type { FooterSectionProps, ImageTuple } from "../types/internal";
+import type { FooterSectionProps } from "../types/internal";
 
 export function FooterLink<T extends string>({
   images,
@@ -25,18 +26,24 @@ export function FooterLink<T extends string>({
     invertColors,
     compact,
   );
+
   return (
     <Link<T> className="group relative flex items-center gap-1" {...props}>
-      <Image
-        height={DEFAULT_IMAGE_HEIGHT}
-        {...imageLight}
-        className="dark:hidden"
-      />
-      <Image
-        height={DEFAULT_IMAGE_HEIGHT}
-        {...imageDark}
-        className="not-dark:hidden"
-      />
+      <div
+        className="shrink-0"
+        style={{ width: DEFAULT_IMAGE_HEIGHT, height: DEFAULT_IMAGE_HEIGHT }}
+      >
+        <Image
+          src={imageLight.src}
+          alt={imageLight.alt}
+          className="object-contain dark:hidden"
+        />
+        <Image
+          src={imageDark.src}
+          alt={imageDark.alt}
+          className="object-contain not-dark:hidden"
+        />
+      </div>
       {compact ? (
         label
       ) : (

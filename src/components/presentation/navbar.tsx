@@ -1,7 +1,8 @@
 "use client";
 
-import { UserRound } from "lucide-react";
+import { KeyRound, UserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { Link } from "@/components/core/link";
 import { ThemeToggle } from "@/components/core/theme-toggle";
@@ -25,7 +26,7 @@ import { LogoutButton } from "./logout-button";
 
 function UserProfileMenu({ user }: { user: User | null }) {
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button
           size="icon"
@@ -61,6 +62,12 @@ function UserProfileMenu({ user }: { user: User | null }) {
         {user != null && (
           <>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/change-password" className="cursor-pointer">
+                <KeyRound />
+                Zmiana hasła
+              </Link>
+            </DropdownMenuItem>
             <LogoutButton />
           </>
         )}
@@ -69,7 +76,7 @@ function UserProfileMenu({ user }: { user: User | null }) {
   );
 }
 
-export function Navbar() {
+export function Navbar({ actions }: { actions?: ReactNode }) {
   const { user } = useAuthentication();
   const pathname = usePathname();
 
@@ -94,6 +101,7 @@ export function Navbar() {
             />
           </Link>
           <nav className="flex items-center gap-2 p-4 sm:gap-4">
+            {actions}
             <UserProfileMenu user={user} />
             <ThemeToggle
               className="rounded-full"
