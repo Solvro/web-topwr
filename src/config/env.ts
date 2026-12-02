@@ -17,6 +17,7 @@ export const env = createEnv({
     TEST_USER_EMAIL: EmailSchema.optional(),
     TEST_USER_PASSWORD: z.string().optional(),
     MAX_LOG_PAYLOAD_LENGTH: z.number().default(1000),
+    DISCORD_FEEDBACK_WEBHOOK_URL: z.string().url().optional(),
   },
   client: {
     /** The URL to the index path of the external API. */
@@ -42,6 +43,7 @@ export const env = createEnv({
     TEST_USER_EMAIL: process.env.TEST_USER_EMAIL,
     TEST_USER_PASSWORD: process.env.TEST_USER_PASSWORD,
     MAX_LOG_PAYLOAD_LENGTH: process.env.MAX_LOG_PAYLOAD_LENGTH,
+    DISCORD_FEEDBACK_WEBHOOK_URL: process.env.DISCORD_FEEDBACK_WEBHOOK_URL,
     NEXT_PUBLIC_API_URL: tryParseNumber(process.env.NEXT_PUBLIC_API_URL),
     NEXT_PUBLIC_WEBSITE_URL: process.env.NEXT_PUBLIC_WEBSITE_URL,
     NEXT_PUBLIC_DISABLE_NAVIGATION_CONFIRMATION:

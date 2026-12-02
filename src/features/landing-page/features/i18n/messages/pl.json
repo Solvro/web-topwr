@@ -75,5 +75,36 @@
     "pwrLogoAlt": "Politechnika Wrocławska",
     "socialMedia": "Media społecznościowe",
     "website": "Strona internetowa"
+  },
+  "Feedback": {
+    "heading": "Feedback",
+    "prompt": "Masz uwagi lub pomysł? Daj nam znać.",
+    "title": "Twoja opinia",
+    "titleLine": "ma znaczenie",
+    "description": "Każdy feedback pomaga nam rozwijać ToPWR szybciej. Piszesz — my czytamy i działamy.",
+    "emailLabel": "Adres e-mail (opcjonalnie)",
+    "emailPlaceholder": "np. jan.kowalski@student.pwr.edu.pl",
+    "emailDescription": "Podaj e-mail, jeśli chcesz otrzymać odpowiedź",
+    "sending": "Wysyłanie...",
+    "submitError": "Nie udało się wysłać opinii. Spróbuj ponownie.",
+    "categoryLabel": "Kategoria zgłoszenia",
+    "messageLabel": "Wiadomość",
+    "messagePlaceholder": "Napisz, co chcesz nam przekazać...",
+    "submit": "Wyślij feedback",
+    "successTitle": "Dziękujemy za zgłoszenie!",
+    "successDescription": "Twoja opinia trafiła już do zespołu ToPWR. Jeśli zostawiłeś adres e-mail, odezwiemy się, gdy tylko przeanalizujemy Twoje zgłoszenie.",
+    "back": "Wróć do formularza",
+    "categories": {
+      "feature": "Nowa funkcjonalność",
+      "praise": "Pochwała",
+      "bug": "Błąd"
+    },
+    "validation": {
+      "invalidEmail": "Podaj poprawny adres e-mail",
+      "emailMax": "Adres e-mail może mieć maksymalnie 254 znaki",
+      "categoryRequired": "Wybierz kategorię zgłoszenia",
+      "messageRequired": "Wpisz treść wiadomości",
+      "messageMax": "Wiadomość może mieć maksymalnie 1000 znaków"
+    }
   }
 }

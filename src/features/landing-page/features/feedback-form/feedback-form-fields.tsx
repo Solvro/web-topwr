@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { SubmitHandler, UseFormReturn } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -26,14 +27,14 @@ export function FeedbackFormFields({
   form,
   onSubmit,
 }: FeedbackFormFieldsProps) {
+  const t = useTranslations("Feedback");
+
   return (
     <>
       <h2 className="text-foreground text-3xl leading-tight font-normal sm:text-4xl">
-        Feedback
+        {t("heading")}
       </h2>
-      <p className="text-muted-foreground mt-1 text-sm">
-        Masz uwagi lub pomysł? Daj nam znać.
-      </p>
+      <p className="text-muted-foreground mt-1 text-sm">{t("prompt")}</p>
 
       <Form {...form}>
         <form
@@ -46,20 +47,18 @@ export function FeedbackFormFields({
             control={form.control}
             render={({ field }) => (
               <FormItem className="gap-1">
-                <FormLabel className="text-xs">
-                  Adres e-mail (Opcjonalnie)
-                </FormLabel>
+                <FormLabel className="text-xs">{t("emailLabel")}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
                     type="email"
-                    placeholder="np. jan.kowalski@student.pwr.edu.pl"
+                    placeholder={t("emailPlaceholder")}
                     autoComplete="email"
                     className="border-border bg-background placeholder:text-muted-foreground/80 h-9 rounded-md px-3 text-sm"
                   />
                 </FormControl>
                 <FormDescription className="text-xs">
-                  Podaj e-mail, jeśli chcesz otrzymać odpowiedź
+                  {t("emailDescription")}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -71,9 +70,9 @@ export function FeedbackFormFields({
             control={form.control}
             render={({ field }) => (
               <FormItem className="gap-1">
-                <FormLabel className="text-xs">Kategoria zgłoszenia</FormLabel>
+                <FormLabel className="text-xs">{t("categoryLabel")}</FormLabel>
                 <div
-                  aria-label="Kategoria zgłoszenia"
+                  aria-label={t("categoryLabel")}
                   className="flex flex-wrap gap-1.5"
                   role="radiogroup"
                 >
@@ -92,7 +91,7 @@ export function FeedbackFormFields({
                           : "bg-gradient-1/50 hover:bg-gradient-1/75"
                       }`}
                     >
-                      {category}
+                      {t(`categories.${category}`)}
                     </button>
                   ))}
                 </div>
@@ -106,12 +105,12 @@ export function FeedbackFormFields({
             control={form.control}
             render={({ field }) => (
               <FormItem className="gap-1">
-                <FormLabel className="text-xs">Wiadomość</FormLabel>
+                <FormLabel className="text-xs">{t("messageLabel")}</FormLabel>
                 <FormControl>
                   <Textarea
                     {...field}
-                    placeholder="Napisz, co chcesz nam przekazać..."
-                    className="border-border bg-background placeholder:text-muted-foreground/80 field-sizing-fixed h-24 resize-none overflow-y-auto rounded-md px-3 py-2 text-sm"
+                    placeholder={t("messagePlaceholder")}
+                    className="border-border bg-background placeholder:text-muted-foreground/80 field-sizing-fixed h-24 resize-none overflow-y-auto rounded-md px-3 py-2 text-sm sm:h-28"
                   />
                 </FormControl>
                 <FormMessage />
@@ -119,11 +118,18 @@ export function FeedbackFormFields({
             )}
           />
 
+          {form.formState.errors.root?.server !== undefined && (
+            <p className="text-destructive text-sm" role="alert">
+              {form.formState.errors.root.server.message}
+            </p>
+          )}
+
           <Button
             type="submit"
+            disabled={form.formState.isSubmitting}
             className="shadow-primary/20 h-10 rounded-full px-5 text-sm shadow-lg"
           >
-            Wyślij feedback
+            {form.formState.isSubmitting ? t("sending") : t("submit")}
             <ArrowRight aria-hidden="true" />
           </Button>
         </form>

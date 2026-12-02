@@ -1,4 +1,7 @@
+"use client";
+
 import { ArrowLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 
@@ -9,14 +12,15 @@ interface FeedbackFormSuccessProps {
 export function FeedbackFormSuccess({
   onBackToForm,
 }: FeedbackFormSuccessProps) {
+  const t = useTranslations("Feedback");
+
   return (
     <div className="flex flex-col items-start">
       <h2 className="text-foreground text-3xl leading-tight font-normal sm:text-4xl">
-        Dziękujemy za zgłoszenie!
+        {t("successTitle")}
       </h2>
       <p className="text-muted-foreground mt-1 text-sm">
-        Twoja opinia trafiła już do zespołu ToPWR. Jeśli zostawiłeś adres
-        e-mail, odezwiemy się, gdy tylko przeanalizujemy Twoje zgłoszenie.
+        {t("successDescription")}
       </p>
       <Button
         type="button"
@@ -24,7 +28,7 @@ export function FeedbackFormSuccess({
         className="shadow-primary/20 mt-5 h-11 rounded-full px-5 shadow-lg"
       >
         <ArrowLeft aria-hidden="true" />
-        Wróć do formularza
+        {t("back")}
       </Button>
     </div>
   );
