@@ -61,16 +61,18 @@ export function FeedbackForm() {
   }
 
   return (
-    <section className="bg-background relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-8 sm:py-12">
-      <div className="border-border/60 bg-background grid w-full max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
-        <FeedbackFormBaner />
+    <section className="w-full">
+      <div className="container mx-auto px-2 md:px-6">
+        <div className="border-border/60 bg-background grid w-full grid-cols-1 overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
+          <FeedbackFormBaner />
 
-        <div className="flex min-h-[480px] w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-[520px] md:px-8 md:py-8">
-          {submitted ? (
-            <FeedbackFormSuccess onBackToForm={handleBackToForm} />
-          ) : (
-            <FeedbackFormFields form={form} onSubmit={handleSubmit} />
-          )}
+          <div className="flex min-h-[480px] w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-[520px] md:px-8 md:py-8">
+            {submitted ? (
+              <FeedbackFormSuccess onBackToForm={handleBackToForm} />
+            ) : (
+              <FeedbackFormFields form={form} onSubmit={handleSubmit} />
+            )}
+          </div>
         </div>
       </div>
     </section>
