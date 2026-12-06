@@ -11,7 +11,6 @@ import {
 } from "@/features/landing-page/constants";
 
 import { MOBILE_APP_STORE_LINKS } from "../constants";
-import { BallpitHint } from "./ballpit-hint";
 import { DownloadBannerBallpit } from "./download-banner-ballpit";
 import { MobileAppStoreButton } from "./mobile-app-store-button";
 
@@ -51,8 +50,6 @@ export function DownloadBannerCta() {
             </div>
           </div>
         </div>
-
-        <BallpitHint />
       </section>
     </LandingCard>
   );

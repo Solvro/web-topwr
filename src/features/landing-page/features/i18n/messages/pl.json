@@ -33,9 +33,7 @@
     "title": "Changelog",
     "description": "Śledź, co nowego pojawia się w ToPWR z każdą aktualizacją.",
     "previous": "Poprzednie zmiany",
-    "next": "Następne zmiany",
-    "close": "Zamknij",
-    "noDescription": "Ta zmiana nie ma jeszcze dodatkowego opisu."
+    "next": "Następne zmiany"
   },
   "Contributors": {
     "title": "Nasi twórcy",
@@ -73,8 +71,6 @@
     "downloadDescription": "Pobierz ToPWR za darmo - bez reklam, bez opłat, bez logowania.",
     "downloadFrom": "Pobierz z",
     "scanToDownload": "Zeskanuj telefonem, aby pobrać ToPWR",
-    "ballpitHint": "Psst… najedź kursorem na\u00a0kulki.",
-    "hideBallpitHint": "Ukryj podpowiedź",
     "brandDescription": "Aplikacja, która porządkuje studencki dzień na Politechnice Wrocławskiej. Life made easy.",
     "createdBy": "Tworzone przez",
     "pwrLogoAlt": "Politechnika Wrocławska",

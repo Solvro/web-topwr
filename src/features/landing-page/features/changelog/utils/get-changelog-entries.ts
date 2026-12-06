@@ -25,7 +25,6 @@ export function getChangelogEntries(
         .map((change) => ({
           id: change.id,
           name: change.name,
-          description: change.description,
           versionName: version.name,
           releaseDate: getReleaseDate(version),
         })),

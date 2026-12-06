@@ -6,6 +6,11 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import {
+  LandingCard,
+  LandingSection,
+} from "@/features/landing-page/components";
+
 import { sendFeedback } from "./actions/send-feedback";
 import { FeedbackFormBaner } from "./feedback-form-baner";
 import { FeedbackFormFields } from "./feedback-form-fields";
@@ -57,20 +62,18 @@ export function FeedbackForm() {
   }
 
   return (
-    <section className="w-full">
-      <div className="container mx-auto px-2 md:px-6">
-        <div className="border-border/60 bg-background grid w-full grid-cols-1 overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
-          <FeedbackFormBaner />
+    <LandingSection className="pt-0 pb-12 md:pt-0 md:pb-16">
+      <LandingCard className="bg-accent dark:bg-accent/25 grid grid-cols-1 md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
+        <FeedbackFormBaner />
 
-          <div className="flex min-h-150 w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-156 md:px-8 md:py-8">
-            {submitted ? (
-              <FeedbackFormSuccess onBackToForm={handleBackToForm} />
-            ) : (
-              <FeedbackFormFields form={form} onSubmit={handleSubmit} />
-            )}
-          </div>
+        <div className="flex min-h-150 w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-156 md:px-8 md:py-8">
+          {submitted ? (
+            <FeedbackFormSuccess onBackToForm={handleBackToForm} />
+          ) : (
+            <FeedbackFormFields form={form} onSubmit={handleSubmit} />
+          )}
         </div>
-      </div>
-    </section>
+      </LandingCard>
+    </LandingSection>
   );
 }
