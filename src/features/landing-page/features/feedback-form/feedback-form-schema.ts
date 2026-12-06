@@ -12,6 +12,7 @@ export function createFeedbackFormSchema(messages: {
   return z.object({
     email: z
       .string()
+      .trim()
       .email(messages.invalidEmail)
       .max(254, messages.emailMax)
       .or(z.literal("")),
@@ -20,6 +21,7 @@ export function createFeedbackFormSchema(messages: {
     }),
     message: z
       .string()
+      .trim()
       .min(1, messages.messageRequired)
       .max(1000, messages.messageMax),
   });

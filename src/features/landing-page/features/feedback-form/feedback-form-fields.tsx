@@ -38,7 +38,7 @@ export function FeedbackFormFields({
 
       <Form {...form}>
         <form
-          className="mt-5 space-y-3"
+          className="mt-5 flex flex-1 flex-col space-y-3"
           onSubmit={form.handleSubmit(onSubmit)}
           noValidate
         >
@@ -118,16 +118,10 @@ export function FeedbackFormFields({
             )}
           />
 
-          {form.formState.errors.root?.server !== undefined && (
-            <p className="text-destructive text-sm" role="alert">
-              {form.formState.errors.root.server.message}
-            </p>
-          )}
-
           <Button
             type="submit"
             disabled={form.formState.isSubmitting}
-            className="shadow-primary/20 h-10 rounded-full px-5 text-sm shadow-lg"
+            className="shadow-primary/20 mt-auto h-10 self-start rounded-full px-5 text-sm shadow-lg"
           >
             {form.formState.isSubmitting ? t("sending") : t("submit")}
             <ArrowRight aria-hidden="true" />

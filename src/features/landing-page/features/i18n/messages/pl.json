@@ -87,6 +87,7 @@
     "emailDescription": "Podaj e-mail, jeśli chcesz otrzymać odpowiedź",
     "sending": "Wysyłanie...",
     "submitError": "Nie udało się wysłać opinii. Spróbuj ponownie.",
+    "rateLimitError": "Wysyłasz feedback zbyt często. Spróbuj ponowni później.",
     "categoryLabel": "Kategoria zgłoszenia",
     "messageLabel": "Wiadomość",
     "messagePlaceholder": "Napisz, co chcesz nam przekazać...",

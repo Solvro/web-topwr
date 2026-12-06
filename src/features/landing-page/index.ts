@@ -6,4 +6,3 @@ export * from "./features/feedback-form";
 export * from "./features/footer";
 export * from "./features/hero";
 export * from "./features/i18n";
-export { createFeedbackFormSchema } from "./features/feedback-form/feedback-form-schema";

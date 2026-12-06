@@ -87,6 +87,7 @@
     "emailDescription": "Provide your email if you want to receive a response",
     "sending": "Sending...",
     "submitError": "We couldn't send your feedback. Please try again.",
+    "rateLimitError": "You're sending feedback too often. Please try again later.",
     "categoryLabel": "Feedback category",
     "messageLabel": "Message",
     "messagePlaceholder": "Write what you want to tell us...",

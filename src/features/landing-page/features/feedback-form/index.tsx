@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
+import { sendFeedback } from "./actions/send-feedback";
 import { FeedbackFormBaner } from "./feedback-form-baner";
 import { FeedbackFormFields } from "./feedback-form-fields";
 import { createFeedbackFormSchema } from "./feedback-form-schema";
@@ -33,25 +35,19 @@ export function FeedbackForm() {
   });
 
   async function handleSubmit(values: FeedbackFormValues) {
-    form.clearErrors("root");
-
     try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      const result = await sendFeedback(values);
 
-      if (!response.ok) {
-        form.setError("root.server", { message: t("submitError") });
+      if (result !== "success") {
+        toast.error(
+          result === "rate-limited" ? t("rateLimitError") : t("submitError"),
+        );
         return;
       }
 
       setSubmitted(true);
     } catch {
-      form.setError("root.server", {
-        message: t("submitError"),
-      });
+      toast.error(t("submitError"));
     }
   }
 
@@ -66,7 +62,7 @@ export function FeedbackForm() {
         <div className="border-border/60 bg-background grid w-full grid-cols-1 overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.4fr)]">
           <FeedbackFormBaner />
 
-          <div className="flex min-h-[480px] w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-[520px] md:px-8 md:py-8">
+          <div className="flex min-h-150 w-full flex-col justify-center px-5 py-6 sm:px-7 md:min-h-156 md:px-8 md:py-8">
             {submitted ? (
               <FeedbackFormSuccess onBackToForm={handleBackToForm} />
             ) : (
