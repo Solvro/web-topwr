@@ -112,7 +112,7 @@ async function deleteTestArticle(
     if (error.responseStatus !== 404) {
       throw error;
     }
-    if (error.errorReport?.error.code !== "E_NOT_FOUND") {
+    if (error.errorReport?.error.code !== "E_ROW_NOT_FOUND") {
       throw error;
     }
     if (strict) {

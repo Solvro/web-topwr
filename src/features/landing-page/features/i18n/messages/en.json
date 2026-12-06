@@ -75,5 +75,37 @@
     "pwrLogoAlt": "Wrocław University of Science and Technology",
     "socialMedia": "Social media",
     "website": "Website"
+  },
+  "Feedback": {
+    "heading": "Feedback",
+    "prompt": "Have feedback or an idea? Let us know.",
+    "title": "Your feedback",
+    "titleLine": "matters",
+    "description": "Every piece of feedback helps us improve ToPWR faster. You write — we read and take action.",
+    "emailLabel": "Email address (optional)",
+    "emailPlaceholder": "e.g. jan.kowalski@student.pwr.edu.pl",
+    "emailDescription": "Provide your email if you want to receive a response",
+    "sending": "Sending...",
+    "submitError": "We couldn't send your feedback. Please try again.",
+    "rateLimitError": "You're sending feedback too often. Please try again later.",
+    "categoryLabel": "Feedback category",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Write what you want to tell us...",
+    "submit": "Send feedback",
+    "successTitle": "Thank you for your feedback!",
+    "successDescription": "Your feedback has been sent to the ToPWR team. If you provided an email address, we will get back to you after reviewing it.",
+    "back": "Back to the form",
+    "categories": {
+      "feature": "New feature",
+      "praise": "Praise",
+      "bug": "Bug"
+    },
+    "validation": {
+      "invalidEmail": "Enter a valid email address",
+      "emailMax": "Email address can contain at most 254 characters",
+      "categoryRequired": "Select a feedback category",
+      "messageRequired": "Enter your message",
+      "messageMax": "Your message can contain at most 1000 characters"
+    }
   }
 }
