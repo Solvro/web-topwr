@@ -18,7 +18,7 @@ export function DownloadBannerCta() {
   const t = useTranslations("Footer");
 
   return (
-    <LandingCard asChild className="bg-background h-120 select-none md:h-160">
+    <LandingCard asChild className="bg-background h-120 select-none md:h-196">
       <section>
         <DownloadBannerBallpit />
         <div className="from-background via-background/80 pointer-events-none absolute inset-x-0 top-0 h-3/5 bg-linear-to-b to-transparent" />
@@ -34,13 +34,15 @@ export function DownloadBannerCta() {
           <p className="text-muted-foreground mb-8 max-w-md text-lg text-pretty">
             {t("downloadDescription")}
           </p>
-          <div className="md:border-border md:bg-background/80 pointer-events-auto flex items-center gap-3 md:rounded-2xl md:border md:p-3 md:backdrop-blur-md">
-            <Image
-              src={DownloadQr as StaticImageData}
-              alt={t("scanToDownload")}
-              className="hidden size-30 shrink-0 rounded-xl md:block"
-            />
-            <div className="grid grid-cols-2 gap-3 md:flex md:flex-col">
+          <div className="pointer-events-auto grid gap-4">
+            <div className="border-border bg-background/80 hidden rounded-3xl border p-3 shadow-[0_16px_32px_-12px] shadow-black/20 backdrop-blur-md md:block">
+              <Image
+                src={DownloadQr as StaticImageData}
+                alt={t("scanToDownload")}
+                className="aspect-square w-full rounded-2xl"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
               {MOBILE_APP_STORE_LINKS.map((mobileAppStore) => (
                 <MobileAppStoreButton
                   key={mobileAppStore.name}

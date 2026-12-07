@@ -92,6 +92,7 @@ export function SplitText({
   return (
     <Tag aria-label={text} className={className}>
       <motion.span
+        key={text}
         aria-hidden
         initial="hidden"
         whileInView="visible"
