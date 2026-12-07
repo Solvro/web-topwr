@@ -40,6 +40,10 @@ const DIRECTION_ANGLES: Record<GradientTextDirection, number> = {
   vertical: 180,
   diagonal: 135,
 };
+const BRAND_GRADIENT_COLORS = [
+  "var(--color-gradient-1)",
+  "var(--color-gradient-2)",
+];
 const TAU = Math.PI * 2;
 const POINTER_STIFFNESS = 160;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -141,7 +145,7 @@ function getGradient(settings: GradientSettings, state: GradientState) {
 
 export function GradientText({
   children,
-  colors = ["#5227FF", "#FF9FFC", "#B497CF"],
+  colors = BRAND_GRADIENT_COLORS,
   animationSpeed = 8,
   variant = "linear",
   angle = 90,

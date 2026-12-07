@@ -1,6 +1,7 @@
 import { ArrowUpRightIcon, Download } from "lucide-react";
 import Link from "next/link";
 
+import { GradientText } from "@/components/fancy/gradient-text";
 import { Button } from "@/components/ui/button";
 
 import { HeroRating } from "./hero-rating";
@@ -13,10 +14,7 @@ export function Hero() {
         <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:col-span-2 lg:gap-8">
           <div className="space-y-4 lg:space-y-6">
             <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl xl:text-7xl">
-              Cały kampus PWr{" "}
-              <span className="from-gradient-1 to-gradient-2 bg-linear-to-r bg-clip-text text-transparent">
-                w&nbsp;kieszeni.
-              </span>
+              Cały kampus PWr <GradientText>w&nbsp;kieszeni.</GradientText>
             </h1>
             <p className="text-muted-foreground md:text-xl">
               Mapy budynków, wydarzenia i&nbsp;przewodnik po&nbsp;kampusie —
