@@ -6,6 +6,7 @@ import DownloadQr from "@/assets/images/download-qr.svg";
 import { SplitText } from "@/components/fancy/split-text";
 import { LandingCard } from "@/features/landing-page/components";
 import {
+  DOWNLOAD_SECTION_ID,
   REVEAL_TRANSITION,
   VIEWPORT_OFFSET,
 } from "@/features/landing-page/constants";
@@ -19,7 +20,7 @@ export function DownloadBannerCta() {
 
   return (
     <LandingCard asChild className="bg-background h-120 select-none md:h-196">
-      <section>
+      <section id={DOWNLOAD_SECTION_ID} className="scroll-mt-24">
         <DownloadBannerBallpit />
         <div className="from-background via-background/80 pointer-events-none absolute inset-x-0 top-0 h-3/5 bg-linear-to-b to-transparent" />
 

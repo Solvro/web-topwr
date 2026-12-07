@@ -1,51 +1,87 @@
-import { ArrowUpRightIcon, Download } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 import Link from "next/link";
 
-import { GradientText } from "@/components/fancy/gradient-text";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+import { HeroBackground } from "./hero-background";
+import { HeroDownloadButton } from "./hero-download-button";
+import { HeroFeaturePills } from "./hero-feature-pills";
+import { HeroFloatingCard } from "./hero-floating-card";
+import { HeroHeadline } from "./hero-headline";
 import { HeroRating } from "./hero-rating";
 import { PhoneModel } from "./phone-model";
 
+const FADE_IN_CLASS_NAME = cn(
+  "animate-in fade-in slide-in-from-bottom-4 fill-mode-both",
+  "animation-duration-1000 [--tw-animation-delay:700ms]",
+  "motion-reduce:animate-none",
+);
+
 export function Hero() {
   return (
-    <section className="h-[calc(100dvh-(--spacing(17)))] min-h-152 w-full">
-      <div className="container mx-auto grid h-full items-center gap-6 px-4 py-6 max-lg:grid-rows-[auto_minmax(0,1fr)] md:px-6 lg:grid-cols-5 lg:gap-12">
-        <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:col-span-2 lg:gap-8">
-          <div className="space-y-4 lg:space-y-6">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl xl:text-7xl">
-              Cały kampus PWr <GradientText>w&nbsp;kieszeni.</GradientText>
-            </h1>
-            <p className="text-muted-foreground md:text-xl">
-              Mapy budynków, wydarzenia i&nbsp;przewodnik po&nbsp;kampusie —
-              wszystko w&nbsp;jednej, wygodnej aplikacji.
-            </p>
-          </div>
+    <section
+      className={cn(
+        "relative isolate h-(--hero-height) w-full overflow-x-clip",
+        "border-border border-b",
+        "[--hero-height:max(100dvh-(--spacing(17)),--spacing(160))]",
+        "[--phone-slot-width:calc(var(--hero-height)*0.31+--spacing(16))]",
+      )}
+    >
+      <HeroBackground />
+      <div
+        className={cn(
+          "container mx-auto h-full px-4 py-8 text-center md:px-6",
+          "grid grid-rows-[auto_auto_1fr_auto_auto] justify-items-center gap-5",
+          "lg:grid-cols-[1fr_var(--phone-slot-width)_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-0",
+          "lg:pt-10 lg:pb-[calc(var(--hero-height)*0.095-(--spacing(6)))]",
+        )}
+      >
+        <HeroHeadline />
 
-          <div className="flex gap-3 max-sm:w-full max-sm:flex-col sm:gap-4">
-            <Button size="lg" className="rounded-full py-6">
-              <Download className="size-5" />
-              Pobierz aplikację
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="rounded-full py-6"
-              asChild
-            >
-              <Link href="https://topwr.solvro.pl/" target="_blank">
-                Zobacz, jak działa <ArrowUpRightIcon />
-              </Link>
-            </Button>
-          </div>
+        <HeroFeaturePills
+          className={cn(
+            FADE_IN_CLASS_NAME,
+            "row-start-2 lg:col-start-1 lg:row-start-2",
+            "lg:mt-[calc(var(--hero-height)*0.08)] lg:-mr-2 lg:self-start lg:justify-self-end",
+          )}
+        />
 
+        <HeroFloatingCard
+          className={cn(
+            FADE_IN_CLASS_NAME,
+            "row-start-4 lg:col-start-3 lg:row-start-2",
+            "lg:mb-[calc(var(--hero-height)*0.12)] lg:-ml-3 lg:self-end lg:justify-self-start",
+          )}
+        >
           <HeroRating />
-        </div>
+        </HeroFloatingCard>
 
-        <div className="relative flex size-full max-h-192 items-center justify-center lg:col-span-3">
-          <PhoneModel />
+        <div
+          className={cn(
+            FADE_IN_CLASS_NAME,
+            "row-start-5 flex gap-3 max-sm:w-full max-sm:flex-col lg:col-span-full lg:row-start-3",
+          )}
+        >
+          <HeroDownloadButton />
+          <Button
+            size="lg"
+            variant="outline"
+            className={cn(
+              "bg-background/60 rounded-full py-6 backdrop-blur-md",
+              "dark:bg-background/70 dark:border-white/20",
+              "dark:hover:bg-background/90 dark:hover:text-foreground dark:hover:border-white/40",
+            )}
+            asChild
+          >
+            <Link href="https://topwr.solvro.pl/" target="_blank">
+              Zobacz, jak działa <ArrowUpRightIcon />
+            </Link>
+          </Button>
         </div>
       </div>
+
+      <PhoneModel />
     </section>
   );
 }

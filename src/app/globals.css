@@ -115,6 +115,21 @@
   --color-gradient-1: #f47147;
   --color-gradient-2: #df381c;
   --color-image-input-icon: #dddddd;
+
+  --animate-hero-line-in: hero-line-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes hero-line-in {
+    from {
+      translate: 0 105%;
+    }
+  }
+}
+
+@utility glass {
+  @apply border-border border backdrop-blur-sm backdrop-saturate-130;
+  @apply shadow-[0_2px_4px_-2px] inset-shadow-[0_2px_4px_-2px];
+  @apply shadow-black/15 inset-shadow-white backdrop-brightness-150;
+  @apply dark:bg-black/40 dark:shadow-black dark:inset-shadow-white/20 dark:backdrop-brightness-60;
 }
 
 ::view-transition-old(*),

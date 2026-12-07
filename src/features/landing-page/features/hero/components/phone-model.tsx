@@ -7,115 +7,58 @@ import {
   useVideoTexture,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
+import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 
-import { cn } from "@/lib/utils";
-
+import {
+  DESKTOP_MEDIA_QUERY,
+  DESKTOP_PHONE_POSE,
+  MOBILE_PHONE_POSE,
+} from "../constants";
 import type { CursorOffset } from "../hooks/use-cursor-offset";
 import { useCursorOffset } from "../hooks/use-cursor-offset";
+import { useMediaQuery } from "../hooks/use-media-query";
+import type { PhonePose } from "../types";
 
 const PHONE_MODEL_FILENAME = "/phone.glb";
 const SCREEN_MESH_NAME = "screen";
 const PREVIEW_VIDEO_FILENAME = "/topwr-preview.mp4";
 const AMBIENT_LIGHT_INTENSITY = 1;
-const FIT_MARGIN = 1.415;
-const DEVICE_PIXEL_RATIO = 2;
-const ANIMATION_CONFIG = {
-  speed: 6,
+const DEVICE_PIXEL_RATIO_RANGE: [number, number] = [1, 1.75];
+const MOTION_CONFIG = {
+  speed: 4,
   floatFrequency: 1,
-  floatAmplitudeToHeightRatio: 0.0031,
-  rest: {
-    rotationX: -0.02,
-    rotationY: -0.4,
-    scale: 1,
-  },
-  hover: {
-    rotationX: -0.01,
-    rotationY: -0.15,
-    scale: 1.2,
-  },
+  floatAmplitudeToHeightRatio: 0.005,
   cursorTilt: {
-    rotationX: 0.09,
-    rotationY: 0.2,
+    rotationX: 0.04,
+    rotationY: 0.09,
   },
   /** Screen facing straight ahead, parallel to the ground; any higher would tilt it downwards */
   maxRotationX: 0,
 } as const;
-/** Ground shadow under the phone; sizes are ratios of the phone model height */
+const INTRO_CONFIG = {
+  delaySeconds: 0.1,
+  durationSeconds: 1.8,
+  rotationY: -Math.PI * 1.25,
+  offsetYToHeightRatio: -0.25,
+  scale: 0.55,
+} as const;
 const CONTACT_SHADOW_CONFIG = {
-  opacity: 0.45,
+  opacity: 0.4,
   blur: 2.5,
   planeSizeToHeightRatio: 1.2,
   captureDepthToHeightRatio: 0.6,
-  gapToHeightRatio: 0.04,
+  gapToHeightRatio: 0.06,
 } as const;
 
-/**
- * Phone hover and cursor-follow animation.
- * Damps transform properties towards target values based on hover state and cursor position.
- *
- * @param group - The Three.js Group containing the phone and screen meshes
- * @param hovered - Whether the user is currently hovering over the 3D phone model
- * @param cursorOffset - Where the cursor is relative to the screen center; the phone tilts towards it
- * @param modelHeight - Height of the phone model in its own units; the float amplitude scales with it
- * @param elapsedTime - Total elapsed clock time in seconds
- * @param delta - Delta time in seconds since the previous frame
- */
-function updatePhoneTransformOnFrame(
-  group: THREE.Group,
-  hovered: boolean,
-  cursorOffset: CursorOffset,
-  modelHeight: number,
-  elapsedTime: number,
-  delta: number,
-): void {
-  /* float up and down */
-  const targetY = hovered
-    ? 0
-    : Math.sin(elapsedTime * ANIMATION_CONFIG.floatFrequency) *
-      ANIMATION_CONFIG.floatAmplitudeToHeightRatio *
-      modelHeight;
-
-  const target = hovered ? ANIMATION_CONFIG.hover : ANIMATION_CONFIG.rest;
-  const { speed, cursorTilt, maxRotationX } = ANIMATION_CONFIG;
-
-  group.position.y = THREE.MathUtils.damp(
-    group.position.y,
-    targetY,
-    speed,
-    delta,
-  );
-  group.rotation.x = THREE.MathUtils.damp(
-    group.rotation.x,
-    Math.min(
-      target.rotationX + cursorOffset.y * cursorTilt.rotationX,
-      maxRotationX,
-    ),
-    speed,
-    delta,
-  );
-  group.rotation.y = THREE.MathUtils.damp(
-    group.rotation.y,
-    target.rotationY + cursorOffset.x * cursorTilt.rotationY,
-    speed,
-    delta,
-  );
-  group.scale.setScalar(
-    THREE.MathUtils.damp(group.scale.x, target.scale, speed, delta),
-  );
+interface ViewportSize {
+  width: number;
+  height: number;
 }
 
-function getModelBounds(model: THREE.Object3D) {
-  return new THREE.Box3().setFromObject(model);
-}
-
-/** Below the lowest point the phone reaches when scaled up on hover, so it never clips the shadow */
-function getShadowPositionY(modelBounds: THREE.Box3, modelHeight: number) {
-  return (
-    modelBounds.min.y * ANIMATION_CONFIG.hover.scale -
-    CONTACT_SHADOW_CONFIG.gapToHeightRatio * modelHeight
-  );
+function getEaseOutQuart(progress: number) {
+  return 1 - (1 - progress) ** 4;
 }
 
 function getModelMeshes(model: THREE.Object3D) {
@@ -128,13 +71,78 @@ function getModelMeshes(model: THREE.Object3D) {
   );
 }
 
+function updatePhoneTransformOnFrame(
+  poseGroup: THREE.Group,
+  tiltGroup: THREE.Group,
+  pose: PhonePose,
+  cursorOffset: CursorOffset,
+  viewport: ViewportSize,
+  modelHeight: number,
+  floatOffset: number,
+  delta: number,
+): void {
+  const { speed, cursorTilt, maxRotationX } = MOTION_CONFIG;
+  const damp = (current: number, target: number) =>
+    THREE.MathUtils.damp(current, target, speed, delta);
+
+  poseGroup.position.x = damp(poseGroup.position.x, pose.x * viewport.width);
+  poseGroup.position.y = damp(poseGroup.position.y, pose.y * viewport.height);
+  poseGroup.scale.setScalar(
+    damp(poseGroup.scale.x, (pose.height * viewport.height) / modelHeight),
+  );
+  tiltGroup.position.y = damp(tiltGroup.position.y, floatOffset);
+  tiltGroup.rotation.x = damp(
+    tiltGroup.rotation.x,
+    Math.min(
+      pose.rotationX + cursorOffset.y * cursorTilt.rotationX,
+      maxRotationX,
+    ),
+  );
+  tiltGroup.rotation.y = damp(
+    tiltGroup.rotation.y,
+    pose.rotationY + cursorOffset.x * cursorTilt.rotationY,
+  );
+}
+
+function updateIntroTransformOnFrame(
+  introGroup: THREE.Group,
+  secondsSinceStart: number,
+  modelHeight: number,
+): void {
+  const progress = THREE.MathUtils.clamp(
+    (secondsSinceStart - INTRO_CONFIG.delaySeconds) /
+      INTRO_CONFIG.durationSeconds,
+    0,
+    1,
+  );
+  const remaining = 1 - getEaseOutQuart(progress);
+  introGroup.rotation.y = remaining * INTRO_CONFIG.rotationY;
+  introGroup.position.y =
+    remaining * INTRO_CONFIG.offsetYToHeightRatio * modelHeight;
+  introGroup.scale.setScalar(
+    THREE.MathUtils.lerp(1, INTRO_CONFIG.scale, remaining),
+  );
+}
+
+function setSmoothMinification(
+  texture: THREE.Texture,
+  anisotropy: number,
+): void {
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.anisotropy = anisotropy;
+  texture.needsUpdate = true;
+}
+
 /* eslint-disable react/no-unknown-property */
 function Model({
-  hovered,
-  setHovered,
+  pose,
+  isPlaying,
+  isReducedMotion,
 }: {
-  hovered: boolean;
-  setHovered: (hovered: boolean) => void;
+  pose: PhonePose;
+  isPlaying: boolean;
+  isReducedMotion: boolean;
 }) {
   const { scene } = useGLTF(PHONE_MODEL_FILENAME);
   const videoTexture = useVideoTexture(PREVIEW_VIDEO_FILENAME, {
@@ -143,61 +151,108 @@ function Model({
     start: true,
   });
   const viewport = useThree((state) => state.viewport);
-  const groupRef = useRef<THREE.Group>(null);
+  const maxAnisotropy = useThree((state) =>
+    state.gl.capabilities.getMaxAnisotropy(),
+  );
+  const poseGroupRef = useRef<THREE.Group>(null);
+  const introGroupRef = useRef<THREE.Group>(null);
+  const tiltGroupRef = useRef<THREE.Group>(null);
+  const introStartTimeRef = useRef<number | null>(null);
   const cursorOffsetRef = useCursorOffset();
 
-  const bounds = getModelBounds(scene);
-  const size = bounds.getSize(new THREE.Vector3());
-  const fitScale =
-    Math.min(viewport.width / size.x, viewport.height / size.y) / FIT_MARGIN;
+  const bounds = new THREE.Box3().setFromObject(scene);
+  const modelHeight = bounds.getSize(new THREE.Vector3()).y;
+
+  useEffect(() => {
+    setSmoothMinification(videoTexture, maxAnisotropy);
+  }, [videoTexture, maxAnisotropy]);
+
+  useEffect(() => {
+    const video = videoTexture.image;
+    if (isPlaying) {
+      void video.play();
+    } else {
+      video.pause();
+    }
+  }, [isPlaying, videoTexture]);
 
   useFrame((state, delta) => {
-    if (groupRef.current !== null) {
-      updatePhoneTransformOnFrame(
-        groupRef.current,
-        hovered,
-        cursorOffsetRef.current,
-        size.y,
-        state.clock.elapsedTime,
-        delta,
+    const poseGroup = poseGroupRef.current;
+    const introGroup = introGroupRef.current;
+    const tiltGroup = tiltGroupRef.current;
+    if (poseGroup === null || introGroup === null || tiltGroup === null) {
+      return;
+    }
+
+    const floatOffset = isReducedMotion
+      ? 0
+      : Math.sin(state.clock.elapsedTime * MOTION_CONFIG.floatFrequency) *
+        MOTION_CONFIG.floatAmplitudeToHeightRatio *
+        modelHeight;
+    updatePhoneTransformOnFrame(
+      poseGroup,
+      tiltGroup,
+      pose,
+      cursorOffsetRef.current,
+      state.viewport,
+      modelHeight,
+      floatOffset,
+      delta,
+    );
+
+    if (!isReducedMotion) {
+      introStartTimeRef.current ??= state.clock.elapsedTime;
+      updateIntroTransformOnFrame(
+        introGroup,
+        state.clock.elapsedTime - introStartTimeRef.current,
+        modelHeight,
       );
     }
   });
 
   return (
-    <group scale={fitScale}>
+    <group
+      ref={poseGroupRef}
+      position={[pose.x * viewport.width, pose.y * viewport.height, 0]}
+      scale={(pose.height * viewport.height) / modelHeight}
+    >
       <group
-        ref={groupRef}
-        rotation={[
-          ANIMATION_CONFIG.rest.rotationX,
-          ANIMATION_CONFIG.rest.rotationY,
+        ref={introGroupRef}
+        rotation={[0, isReducedMotion ? 0 : INTRO_CONFIG.rotationY, 0]}
+        position={[
+          0,
+          isReducedMotion ? 0 : INTRO_CONFIG.offsetYToHeightRatio * modelHeight,
           0,
         ]}
-        onPointerEnter={() => {
-          setHovered(true);
-        }}
-        onPointerLeave={() => {
-          setHovered(false);
-        }}
+        scale={isReducedMotion ? 1 : INTRO_CONFIG.scale}
       >
-        {getModelMeshes(scene).map((mesh) =>
-          mesh.name === SCREEN_MESH_NAME ? (
-            <mesh key={mesh.uuid} geometry={mesh.geometry}>
-              <meshBasicMaterial map={videoTexture} toneMapped={false} />
-            </mesh>
-          ) : (
-            <mesh
-              key={mesh.uuid}
-              geometry={mesh.geometry}
-              material={mesh.material}
-            />
-          ),
-        )}
+        <group
+          ref={tiltGroupRef}
+          rotation={[pose.rotationX, pose.rotationY, 0]}
+        >
+          {getModelMeshes(scene).map((mesh) =>
+            mesh.name === SCREEN_MESH_NAME ? (
+              <mesh key={mesh.uuid} geometry={mesh.geometry}>
+                <meshBasicMaterial map={videoTexture} toneMapped={false} />
+              </mesh>
+            ) : (
+              <mesh
+                key={mesh.uuid}
+                geometry={mesh.geometry}
+                material={mesh.material}
+              />
+            ),
+          )}
+        </group>
       </group>
       <ContactShadows
-        position={[0, getShadowPositionY(bounds, size.y), 0]}
-        scale={CONTACT_SHADOW_CONFIG.planeSizeToHeightRatio * size.y}
-        far={CONTACT_SHADOW_CONFIG.captureDepthToHeightRatio * size.y}
+        position={[
+          0,
+          bounds.min.y - CONTACT_SHADOW_CONFIG.gapToHeightRatio * modelHeight,
+          0,
+        ]}
+        scale={CONTACT_SHADOW_CONFIG.planeSizeToHeightRatio * modelHeight}
+        far={CONTACT_SHADOW_CONFIG.captureDepthToHeightRatio * modelHeight}
         opacity={CONTACT_SHADOW_CONFIG.opacity}
         blur={CONTACT_SHADOW_CONFIG.blur}
       />
@@ -207,24 +262,33 @@ function Model({
 
 useGLTF.preload(PHONE_MODEL_FILENAME);
 
-export function PhoneModel({ className }: { className?: string }) {
-  const [hovered, setHovered] = useState(false);
+export function PhoneModel() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isVisible = useInView(containerRef);
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
+  const isReducedMotion = useReducedMotion() ?? false;
 
   return (
-    <div className="absolute inset-x-0 -inset-y-[8%]">
+    <div
+      ref={containerRef}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-10"
+    >
       <Canvas
         camera={{ position: [0, 0, 5], fov: 45 }}
-        dpr={DEVICE_PIXEL_RATIO}
-        className={cn(
-          "size-full max-h-full max-w-full overflow-hidden",
-          hovered ? "cursor-pointer" : "cursor-default",
-          className,
-        )}
+        dpr={DEVICE_PIXEL_RATIO_RANGE}
+        frameloop={isVisible ? "always" : "never"}
+        style={{ pointerEvents: "none" }}
+        className="size-full"
       >
         <Suspense fallback={null}>
           <ambientLight intensity={AMBIENT_LIGHT_INTENSITY} />
           <Environment preset="city" />
-          <Model hovered={hovered} setHovered={setHovered} />
+          <Model
+            pose={isDesktop ? DESKTOP_PHONE_POSE : MOBILE_PHONE_POSE}
+            isPlaying={isVisible}
+            isReducedMotion={isReducedMotion}
+          />
         </Suspense>
       </Canvas>
     </div>
