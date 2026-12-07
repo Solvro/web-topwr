@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 import { HeroRating } from "./hero-rating";
+import { PhoneModel } from "./phone-model";
 
 export function Hero() {
   return (
@@ -41,6 +42,10 @@ export function Hero() {
           </div>
 
           <HeroRating />
+        </div>
+
+        <div className="relative flex size-full max-h-192 items-center justify-center lg:col-span-3">
+          <PhoneModel />
         </div>
       </div>
     </section>
