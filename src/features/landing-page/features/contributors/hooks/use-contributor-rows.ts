@@ -3,113 +3,69 @@ import { useRef, useSyncExternalStore } from "react";
 import {
   ITEM_EFFECTIVE_WIDTH,
   ITEM_OVERLAP,
-  MIN_ITEMS_PER_ROW,
+  MAX_ITEMS_PER_ROW,
 } from "../constants";
 import type { Contributor } from "../types";
+import { getRowSizes } from "../utils/get-row-sizes";
 
-const SSR_MAX_PER_ROW = 100;
+const getMaxItemsPerRow = (containerWidth: number) =>
+  Math.min(
+    MAX_ITEMS_PER_ROW,
+    Math.max(
+      1,
+      Math.floor((containerWidth - ITEM_OVERLAP) / ITEM_EFFECTIVE_WIDTH),
+    ),
+  );
 
-function calculateOptimalRowSize(totalItems: number, maxPerRow: number) {
-  if (totalItems <= maxPerRow) {
-    return totalItems;
-  }
-
-  let optimalRowSize = maxPerRow;
-  for (
-    let candidateRowSize = maxPerRow;
-    candidateRowSize >= MIN_ITEMS_PER_ROW;
-    candidateRowSize--
-  ) {
-    const remainder = totalItems % candidateRowSize;
-    if (remainder === 0 || remainder >= MIN_ITEMS_PER_ROW) {
-      optimalRowSize = candidateRowSize;
-      break;
-    }
-  }
-
-  if (
-    optimalRowSize === maxPerRow &&
-    totalItems % maxPerRow !== 0 &&
-    totalItems % maxPerRow < MIN_ITEMS_PER_ROW
-  ) {
-    const minRows = Math.ceil(totalItems / maxPerRow);
-    optimalRowSize = Math.ceil(totalItems / minRows);
-  }
-
-  return optimalRowSize;
-}
-
-function chunkIntoRows<T>(items: T[], rowSize: number) {
-  const rows: T[][] = [];
-  for (let index = 0; index < items.length; index += rowSize) {
-    rows.push(items.slice(index, index + rowSize));
-  }
-  return rows;
+function splitIntoRows<T>(items: T[], rowSizes: number[]) {
+  let startIndex = 0;
+  return rowSizes.map((rowSize) => {
+    const row = {
+      startIndex,
+      items: items.slice(startIndex, startIndex + rowSize),
+    };
+    startIndex += rowSize;
+    return row;
+  });
 }
 
 function useMaxItemsPerRow() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const maxPerRowRef = useRef(SSR_MAX_PER_ROW);
+  const maxPerRowRef = useRef(MAX_ITEMS_PER_ROW);
 
   const subscribe = (onStoreChange: () => void) => {
-    const element = containerRef.current;
-
-    const observer =
-      element == null
-        ? null
-        : new ResizeObserver((entries) => {
-            let changed = false;
-            for (const entry of entries) {
-              const width = entry.contentRect.width;
-
-              let calculatedMax = Math.floor(
-                (width - ITEM_OVERLAP) / ITEM_EFFECTIVE_WIDTH,
-              );
-              if (calculatedMax < 1) {
-                calculatedMax = 1;
-              }
-
-              if (maxPerRowRef.current !== calculatedMax) {
-                maxPerRowRef.current = calculatedMax;
-                changed = true;
-              }
-            }
-            if (changed) {
-              onStoreChange();
-            }
-          });
-
-    if (element != null && observer != null) {
-      observer.observe(element);
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const maxPerRow = getMaxItemsPerRow(entry.contentRect.width);
+        if (maxPerRow !== maxPerRowRef.current) {
+          maxPerRowRef.current = maxPerRow;
+          onStoreChange();
+        }
+      }
+    });
+    if (containerRef.current != null) {
+      observer.observe(containerRef.current);
     }
-
     return () => {
-      observer?.disconnect();
+      observer.disconnect();
     };
   };
-  const getSnapshot = () => maxPerRowRef.current;
-  const getSSRMaxPerRow = () => SSR_MAX_PER_ROW;
 
   const maxPerRow = useSyncExternalStore(
     subscribe,
-    getSnapshot,
-    getSSRMaxPerRow,
+    () => maxPerRowRef.current,
+    () => MAX_ITEMS_PER_ROW,
   );
 
   return { containerRef, maxPerRow };
 }
 
-/**
- * Dynamically chunks the contributors array into visually balanced rows based on container width.
- * Prevents lonely items on the last row.
- *
- * @param contributors - Array of contributors to chunk.
- * @returns The container ref, the chunked rows, and the computed row size.
- */
 export function useContributorRows(contributors: Contributor[]) {
   const { containerRef, maxPerRow } = useMaxItemsPerRow();
-  const rowSize = calculateOptimalRowSize(contributors.length, maxPerRow);
-  const rows = chunkIntoRows(contributors, rowSize);
+  const rows = splitIntoRows(
+    contributors,
+    getRowSizes(contributors.length, maxPerRow),
+  );
 
-  return { containerRef, rows, rowSize };
+  return { containerRef, rows };
 }

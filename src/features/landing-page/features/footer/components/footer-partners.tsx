@@ -13,7 +13,7 @@ export function FooterPartners() {
   return (
     <FooterLink
       href={PWR_WEBPAGE_URL}
-      className="block h-fit w-fit transition-opacity hover:opacity-80"
+      className="block size-fit transition-opacity hover:opacity-80"
     >
       <Image
         src={PwrLogoWhite as StaticImageData}

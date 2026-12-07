@@ -1,7 +1,6 @@
 export interface ChangelogEntry {
   id: string | number;
   name: string;
-  description: string | null;
   versionName: string;
   releaseDate: string;
 }

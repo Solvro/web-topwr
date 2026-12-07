@@ -18,11 +18,13 @@ export const MOBILE_APP_STORE_LINKS = [
     name: "Google Play",
     href: "https://play.google.com/store/apps/details?id=com.solvro.topwr",
     logo: GooglePlayLogoWhite as StaticImageData,
+    operatingSystem: "Android",
   },
   {
     name: "App Store",
     href: "https://apps.apple.com/pl/app/topwr/id1644647395",
     logo: AppleLogoWhite as StaticImageData,
+    operatingSystem: "iOS",
   },
 ] as const satisfies MobileAppStoreLink[];
 

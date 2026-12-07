@@ -2,7 +2,6 @@ import type { Resource } from "@/features/resources";
 import { ChangeType } from "@/features/resources/enums";
 import type { ResourceDataWithRelations } from "@/features/resources/types";
 
-import { MAX_CHANGELOG_ENTRIES } from "../constants";
 import type { ChangelogEntry } from "../types";
 
 /** If version has no release date, guess what it should be */
@@ -25,10 +24,8 @@ export function getChangelogEntries(
         .map((change) => ({
           id: change.id,
           name: change.name,
-          description: change.description,
           versionName: version.name,
           releaseDate: getReleaseDate(version),
         })),
-    )
-    .slice(0, MAX_CHANGELOG_ENTRIES);
+    );
 }
