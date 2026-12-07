@@ -62,6 +62,9 @@ const getArchiveButton = (page: Page | Locator) =>
 const getRestoreButton = (page: Page | Locator) =>
   page.getByRole("button", { name: /przywróć organizację studencką/i });
 
+const waitForApiLastModifiedToChange = async (page: Page) =>
+  page.waitForTimeout(1000);
+
 const generateTestOrganization = (
   propertyOverrides: PartialNonNullableFormValues = {},
 ) =>
@@ -109,7 +112,7 @@ async function deleteTestOrganization(id?: ResourcePk, strict = false) {
     if (error.responseStatus !== 404) {
       throw error;
     }
-    if (error.errorReport?.error.code !== "E_NOT_FOUND") {
+    if (error.errorReport?.error.code !== "E_ROW_NOT_FOUND") {
       throw error;
     }
     if (strict) {
@@ -296,6 +299,7 @@ test.describe("Student Organizations CRUD", () => {
       await expect(getArchiveButton(page)).toBeHidden();
       await expect(getRestoreButton(page)).toBeVisible();
 
+      await waitForApiLastModifiedToChange(page);
       await getRestoreButton(page).click();
       await expect(
         page.getByText(/Organizacja studencka została przywrócona/i),
