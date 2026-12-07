@@ -10,7 +10,7 @@ export function FooterCreators() {
   return (
     <FooterLink
       href={SOLVRO_WEBPAGE_URL}
-      className="text-foreground flex h-fit w-fit items-center gap-2 text-xl transition-opacity hover:opacity-80"
+      className="text-foreground flex size-fit items-center gap-2 text-xl transition-opacity hover:opacity-80"
     >
       <Image
         src={SolvroLogoWhite as StaticImageData}

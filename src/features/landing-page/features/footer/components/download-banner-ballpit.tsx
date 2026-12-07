@@ -1,12 +1,32 @@
 "use client";
 
 import { useInView } from "motion/react";
+import type { StaticImageData } from "next/image";
 import { useRef } from "react";
 
+import SolvroLogoColor from "@/assets/logos/solvro-color.svg";
+import ToPWRLogoWhite from "@/assets/logos/topwr-white.svg";
 import { Ballpit } from "@/components/fancy/ballpit";
+import type { BallpitDecal } from "@/components/fancy/ballpit";
 import { VIEWPORT_OFFSET } from "@/features/landing-page/constants";
 
-import { BALLPIT_COLORS, BALLPIT_DECALS } from "../constants";
+const BALLPIT_COLORS = [
+  "var(--primary)",
+  "var(--color-gradient-1)",
+  "var(--color-gradient-2)",
+  "var(--sidebar-primary)",
+  "var(--foreground)",
+  "var(--primary-foreground)",
+];
+
+const BALLPIT_DECALS = [
+  { src: (ToPWRLogoWhite as StaticImageData).src, target: "dark" },
+  {
+    src: (SolvroLogoColor as StaticImageData).src,
+    target: "light",
+    hasOwnColors: true,
+  },
+] satisfies BallpitDecal[];
 
 export function DownloadBannerBallpit() {
   const containerRef = useRef<HTMLDivElement>(null);

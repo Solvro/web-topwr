@@ -6,10 +6,11 @@ import {
   TwitterLogoIcon,
 } from "@radix-ui/react-icons";
 import { Link as LinkIcon } from "lucide-react";
+import type { ElementType } from "react";
 
 import { LinkType } from "@/features/resources/enums";
 
-const ICON_MAP: Record<string, React.ElementType> = {
+const ICON_MAP: Partial<Record<LinkType, ElementType>> = {
   [LinkType.GitHub]: GitHubLogoIcon,
   [LinkType.LinkedIn]: LinkedInLogoIcon,
   [LinkType.Instagram]: InstagramLogoIcon,
@@ -21,7 +22,7 @@ export function SocialIcon({
   type,
   className,
 }: {
-  type: LinkType | string;
+  type: LinkType;
   className?: string;
 }) {
   const Icon = ICON_MAP[type] ?? LinkIcon;

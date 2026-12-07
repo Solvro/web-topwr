@@ -20,7 +20,7 @@ export function AnimatedContributorList({
   contributors: Contributor[];
   className?: string;
 }) {
-  const { containerRef, rows, rowSize } = useContributorRows(contributors);
+  const { containerRef, rows } = useContributorRows(contributors);
   const { hoveredItemInfo, itemsRef, handleMouseEnter, handleMouseLeave } =
     useContributorHover(contributors);
   const isInView = useInView(containerRef, {
@@ -34,13 +34,13 @@ export function AnimatedContributorList({
       className={cn(`relative flex w-full flex-col ${className}`)}
       style={{ paddingLeft: ITEM_OVERLAP }}
     >
-      {rows.map((row, rowIndex) => (
+      {rows.map((row) => (
         <div
-          key={row.map((c) => c.id).join("-") || rowIndex}
+          key={row.startIndex}
           className="flex w-full flex-wrap justify-center"
         >
-          {row.map((contributor, itemIndexInRow) => {
-            const index = rowIndex * rowSize + itemIndexInRow;
+          {row.items.map((contributor, itemIndexInRow) => {
+            const index = row.startIndex + itemIndexInRow;
             const transforms = getHoverTransforms(index, hoveredItemInfo);
 
             return (

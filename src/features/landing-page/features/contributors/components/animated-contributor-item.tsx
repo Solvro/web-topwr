@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import React from "react";
+import type { Ref } from "react";
 
 import { ImageType } from "@/config/enums";
 import { ApiImage } from "@/features/backend";
@@ -11,6 +11,7 @@ import { getInitials } from "@/utils";
 
 import { ITEM_BASE_WIDTH, ITEM_OVERLAP } from "../constants";
 import type { AnimationTransforms, Contributor } from "../types";
+import { hasContributorPhoto } from "../utils/has-contributor-photo";
 
 export function AnimatedContributorItem({
   contributor,
@@ -25,19 +26,16 @@ export function AnimatedContributorItem({
   index: number;
   transforms: AnimationTransforms;
   isInView: boolean;
-  innerRef: React.Ref<HTMLDivElement>;
+  innerRef: Ref<HTMLDivElement>;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
 }) {
   const { zIndex, scale, translateY, translateX } = transforms;
 
-  const isOrange = index % 2 === 0;
-  const hasPhoto = contributor.photoKey != null && contributor.photoKey !== "";
+  const hasPhoto = hasContributorPhoto(contributor);
   const colorClasses = hasPhoto
     ? "bg-muted text-muted-foreground"
-    : isOrange
-      ? "bg-primary text-primary-foreground"
-      : "bg-secondary text-secondary-foreground";
+    : "bg-secondary text-secondary-foreground";
 
   return (
     <motion.div
@@ -81,7 +79,7 @@ export function AnimatedContributorItem({
             <ApiImage
               imageKey={contributor.photoKey ?? ""}
               alt={contributor.name}
-              className="absolute inset-0 z-10 h-full w-full object-cover"
+              className="absolute inset-0 z-10 size-full object-cover"
               type={ImageType.Avatar}
             />
           ) : null}

@@ -8,7 +8,7 @@ import {
   VIEWPORT_OFFSET,
 } from "@/features/landing-page/constants";
 
-import { RELEASE_DATE_FORMAT, TIMELINE_ITEM_WIDTH } from "../constants";
+import { TIMELINE_ITEM_WIDTH } from "../constants";
 import type { ChangelogEntry } from "../types";
 
 export function ChangelogTimelineItem({
@@ -19,10 +19,11 @@ export function ChangelogTimelineItem({
   index: number;
 }) {
   const format = useFormatter();
-  const releaseDate = format.dateTime(
-    new Date(entry.releaseDate),
-    RELEASE_DATE_FORMAT,
-  );
+  const releaseDate = format.dateTime(new Date(entry.releaseDate), {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 
   return (
     <motion.li

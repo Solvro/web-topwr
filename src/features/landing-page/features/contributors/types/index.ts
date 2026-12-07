@@ -1,7 +1,15 @@
 import type { Resource } from "@/features/resources";
-import type { ResourceDataWithRelations } from "@/features/resources/types";
+import type {
+  ResourceDataType,
+  ResourceDataWithRelations,
+} from "@/features/resources/types";
 
-export type Contributor = ResourceDataWithRelations<Resource.Contributors>;
+export type Contributor = Omit<
+  ResourceDataWithRelations<Resource.Contributors>,
+  "roles"
+> & {
+  roles: ResourceDataType<Resource.Roles>[];
+};
 
 export interface HoveredItemInfo {
   index: number;

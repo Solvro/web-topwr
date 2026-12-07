@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { MOBILE_REPOSITORY_URL } from "@/config/constants";
 import { GITHUB_LOGOS } from "@/data/github-logos";
-import { fetchResources } from "@/features/backend";
+import { fetchQuery } from "@/features/backend";
 import {
   LandingSection,
   LandingSectionDescription,
@@ -14,11 +14,16 @@ import {
 } from "@/features/landing-page/components";
 import { Resource } from "@/features/resources";
 
+import type { Contributor } from "../types";
+import { getSortedContributors } from "../utils/get-sorted-contributors";
 import { AnimatedContributorList } from "./animated-contributor-list";
 
 export async function Contributors() {
   const t = await getTranslations("Contributors");
-  const contributors = await fetchResources(Resource.Contributors, true);
+  const { data: contributors } = await fetchQuery<{ data: Contributor[] }>(
+    "?roles=true",
+    { resource: Resource.Contributors, includeRelations: true },
+  );
 
   return (
     <LandingSection
@@ -32,7 +37,10 @@ export async function Contributors() {
         </LandingSectionDescription>
       </LandingSectionHeader>
 
-      <AnimatedContributorList contributors={contributors} className="mb-12" />
+      <AnimatedContributorList
+        contributors={getSortedContributors(contributors)}
+        className="mb-12"
+      />
 
       <Button variant="outline" className="rounded-full px-4 text-xs" asChild>
         <Link
