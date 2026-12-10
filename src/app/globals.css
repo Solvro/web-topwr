@@ -117,6 +117,13 @@
   --color-image-input-icon: #dddddd;
 }
 
+@utility glass {
+  @apply border-border border backdrop-blur-sm backdrop-saturate-130;
+  @apply shadow-[0_2px_4px_-2px] inset-shadow-[0_2px_4px_-2px];
+  @apply bg-white/40 shadow-black/10 inset-shadow-white/80 backdrop-brightness-110;
+  @apply dark:bg-black/40 dark:shadow-black dark:inset-shadow-white/20 dark:backdrop-brightness-60;
+}
+
 ::view-transition-old(*),
 ::view-transition-new(*) {
   mix-blend-mode: normal;

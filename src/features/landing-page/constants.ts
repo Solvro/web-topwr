@@ -6,3 +6,5 @@ export const REVEAL_TRANSITION = {
   duration: 0.5,
   ease: [0.22, 1, 0.36, 1],
 } as const;
+
+export const DOWNLOAD_SECTION_ID = "download";

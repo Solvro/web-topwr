@@ -9,11 +9,6 @@ import {
 import { cn } from "@/lib/utils";
 import type { WrapperProps } from "@/types/components";
 
-const HOOK_GRADIENT_COLORS = [
-  "var(--color-gradient-1)",
-  "var(--color-gradient-2)",
-];
-
 function LandingSection({
   children,
   ref,
@@ -55,12 +50,7 @@ function LandingSectionTitle({ text, hook }: { text: string; hook?: string }) {
       {hook == null ? null : (
         <>
           <br />
-          <GradientText
-            colors={HOOK_GRADIENT_COLORS}
-            className="whitespace-nowrap"
-          >
-            {hook}
-          </GradientText>
+          <GradientText className="whitespace-nowrap">{hook}</GradientText>
         </>
       )}
     </h2>
