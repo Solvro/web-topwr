@@ -6,11 +6,13 @@ import {
   TwitterLogoIcon,
 } from "@radix-ui/react-icons";
 import { Link as LinkIcon } from "lucide-react";
-import type { ElementType } from "react";
+import type { ComponentType } from "react";
 
 import { LinkType } from "@/features/resources/enums";
 
-const ICON_MAP: Partial<Record<LinkType, ElementType>> = {
+const ICON_MAP: Partial<
+  Record<LinkType, ComponentType<{ className?: string }>>
+> = {
   [LinkType.GitHub]: GitHubLogoIcon,
   [LinkType.LinkedIn]: LinkedInLogoIcon,
   [LinkType.Instagram]: InstagramLogoIcon,
