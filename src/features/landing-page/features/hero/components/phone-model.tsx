@@ -12,6 +12,7 @@ import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { cn } from "@/lib/utils";
 
 import type { CursorOffset } from "../hooks/use-cursor-offset";
 import { useCursorOffset } from "../hooks/use-cursor-offset";
@@ -27,7 +28,7 @@ interface PhonePose {
 const LG_BREAKPOINT_QUERY = "(min-width: 1024px)";
 const DESKTOP_PHONE_POSE: PhonePose = {
   x: 0,
-  y: 0.04,
+  y: -0.02,
   height: 0.66,
   rotationX: -0.04,
   rotationY: -0.38,
@@ -35,7 +36,7 @@ const DESKTOP_PHONE_POSE: PhonePose = {
 const MOBILE_PHONE_POSE: PhonePose = {
   x: 0,
   y: 0,
-  height: 0.39,
+  height: 0.88,
   rotationX: -0.04,
   rotationY: -0.3,
 };
@@ -175,7 +176,7 @@ function Model({
   const poseGroupRef = useRef<THREE.Group>(null);
   const introGroupRef = useRef<THREE.Group>(null);
   const tiltGroupRef = useRef<THREE.Group>(null);
-  const introStartTimeRef = useRef<number | null>(null);
+  const introElapsedSecondsRef = useRef(0);
   const cursorOffsetRef = useCursorOffset();
 
   const bounds = new THREE.Box3().setFromObject(scene);
@@ -219,10 +220,10 @@ function Model({
     );
 
     if (!isReducedMotion) {
-      introStartTimeRef.current ??= state.clock.elapsedTime;
+      introElapsedSecondsRef.current += delta;
       updateIntroTransformOnFrame(
         introGroup,
-        state.clock.elapsedTime - introStartTimeRef.current,
+        introElapsedSecondsRef.current,
         modelHeight,
       );
     }
@@ -280,7 +281,7 @@ function Model({
 
 useGLTF.preload(PHONE_MODEL_FILENAME);
 
-export function PhoneModel() {
+export function PhoneModel({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isVisible = useInView(containerRef);
   const isDesktop = useMediaQuery(LG_BREAKPOINT_QUERY);
@@ -290,7 +291,7 @@ export function PhoneModel() {
     <div
       ref={containerRef}
       aria-hidden
-      className="pointer-events-none absolute inset-0 z-10"
+      className={cn("pointer-events-none z-10", className)}
     >
       <Canvas
         camera={{ position: [0, 0, 5], fov: 45 }}
