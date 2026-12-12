@@ -31,8 +31,15 @@ function LandingSection({
   );
 }
 
-function LandingSectionHeader({ children }: WrapperProps) {
-  return <header className="mb-12 flex flex-col gap-4">{children}</header>;
+function LandingSectionHeader({
+  children,
+  className,
+}: WrapperProps & { className?: string }) {
+  return (
+    <header className={cn("mb-12 flex flex-col gap-4", className)}>
+      {children}
+    </header>
+  );
 }
 
 function LandingSectionTitle({ text, hook }: { text: string; hook?: string }) {

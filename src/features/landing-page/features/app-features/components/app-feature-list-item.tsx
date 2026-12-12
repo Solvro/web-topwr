@@ -49,8 +49,8 @@ export function AppFeatureListItem({
           </span>
           <span
             className={cn(
-              "text-muted-foreground text-sm md:block",
-              isActive ? "block" : "hidden",
+              "text-muted-foreground h-[5lh] text-sm min-[22.5rem]:h-[4lh] md:h-auto",
+              !isActive && "max-md:hidden",
             )}
           >
             {t(`${feature.id}.description`)}
