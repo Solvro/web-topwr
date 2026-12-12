@@ -20,6 +20,7 @@ export function ChangelogTimeline({ entries }: { entries: ChangelogEntry[] }) {
     scrollTimeline,
     dragHandlers,
   } = useTimelineScroll();
+  const versions = getChangelogVersions(entries);
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -33,8 +34,12 @@ export function ChangelogTimeline({ entries }: { entries: ChangelogEntry[] }) {
             canScrollNext && "mask-r-from-85%",
           )}
         >
-          {getChangelogVersions(entries).map((version) => (
-            <ChangelogTimelineVersion key={version.name} version={version} />
+          {versions.map((version, index) => (
+            <ChangelogTimelineVersion
+              key={version.name}
+              version={version}
+              isLatest={index === 0}
+            />
           ))}
         </ul>
         <div

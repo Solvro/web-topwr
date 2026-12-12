@@ -18,7 +18,7 @@ export async function Changelog() {
   const entries = getChangelogEntries(versions);
 
   return (
-    <LandingSection className="border-border bg-accent dark:bg-accent/25 border-y">
+    <LandingSection className="border-border bg-accent dark:bg-accent/25 overflow-hidden border-y">
       <LandingSectionHeader>
         <LandingSectionTitle text={t("title")} />
         <LandingSectionDescription>

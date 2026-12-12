@@ -7,6 +7,7 @@ import {
   REVEAL_TRANSITION,
   VIEWPORT_OFFSET,
 } from "@/features/landing-page/constants";
+import { cn } from "@/lib/utils";
 
 import { TIMELINE_ITEM_WIDTH } from "../constants";
 import type { ChangelogEntry } from "../types";
@@ -40,7 +41,12 @@ export function ChangelogTimelineItem({
         </span>
         <span className="bg-primary/50 h-px flex-1" />
       </div>
-      <div className="border-border bg-card relative mt-6 mr-8 mb-2 flex flex-1 flex-col rounded-2xl border px-5 pt-8 pb-12">
+      <div
+        className={cn(
+          "glass relative mt-6 mr-8 mb-2 flex flex-1 flex-col rounded-2xl px-5 pt-8 pb-12",
+          "dark:inset-shadow-white/45",
+        )}
+      >
         <span className="m-auto text-center text-lg font-semibold text-balance">
           {entry.name}
         </span>
