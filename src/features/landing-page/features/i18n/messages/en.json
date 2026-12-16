@@ -36,7 +36,8 @@
     "next": "Next changes"
   },
   "Contributors": {
-    "title": "Our creators",
+    "title": "Built by students,",
+    "hook": "for students",
     "description": "Students of Wrocław University of Science and Technology who build it for you.",
     "starOnGithub": "Star on GitHub"
   },

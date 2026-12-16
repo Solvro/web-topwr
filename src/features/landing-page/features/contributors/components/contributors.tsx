@@ -1,10 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
-import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { MOBILE_REPOSITORY_URL } from "@/config/constants";
-import { GITHUB_LOGOS } from "@/data/github-logos";
 import { fetchQuery } from "@/features/backend";
 import {
   LandingSection,
@@ -13,10 +8,12 @@ import {
   LandingSectionTitle,
 } from "@/features/landing-page/components";
 import { Resource } from "@/features/resources";
+import { cn } from "@/lib/utils";
 
 import type { Contributor } from "../types";
 import { getSortedContributors } from "../utils/get-sorted-contributors";
 import { AnimatedContributorList } from "./animated-contributor-list";
+import { ContributorsActions } from "./contributors-actions";
 
 export async function Contributors() {
   const t = await getTranslations("Contributors");
@@ -24,43 +21,30 @@ export async function Contributors() {
     "?roles=true",
     { resource: Resource.Contributors, includeRelations: true },
   );
+  const sortedContributors = getSortedContributors(contributors);
 
   return (
-    <LandingSection
-      className="border-border border-b"
-      containerClassName="items-center text-center"
-    >
-      <LandingSectionHeader>
-        <LandingSectionTitle text={t("title")} />
-        <LandingSectionDescription>
-          {t("description")}
-        </LandingSectionDescription>
-      </LandingSectionHeader>
+    <LandingSection className="border-border border-b py-28 md:py-44">
+      <div
+        className={cn(
+          "grid items-center justify-items-center gap-y-10 text-center",
+          "lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:justify-items-start lg:gap-x-16 lg:gap-y-0 lg:text-left",
+        )}
+      >
+        <LandingSectionHeader className="mb-0 items-center lg:col-start-1 lg:row-start-2 lg:mb-10 lg:items-start">
+          <LandingSectionTitle text={t("title")} hook={t("hook")} />
+          <LandingSectionDescription>
+            {t("description")}
+          </LandingSectionDescription>
+        </LandingSectionHeader>
 
-      <AnimatedContributorList
-        contributors={getSortedContributors(contributors)}
-        className="mb-12"
-      />
+        <AnimatedContributorList
+          contributors={sortedContributors}
+          className="lg:col-start-2 lg:row-span-full"
+        />
 
-      <Button variant="outline" className="rounded-full px-4 text-xs" asChild>
-        <Link
-          href={MOBILE_REPOSITORY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            src={GITHUB_LOGOS[0].src}
-            alt={GITHUB_LOGOS[0].alt}
-            className="size-5 rounded-full dark:hidden"
-          />
-          <Image
-            src={GITHUB_LOGOS[1].src}
-            alt={GITHUB_LOGOS[1].alt}
-            className="size-5 rounded-full not-dark:hidden"
-          />
-          {t("starOnGithub")}
-        </Link>
-      </Button>
+        <ContributorsActions className="lg:col-start-1 lg:row-start-3" />
+      </div>
     </LandingSection>
   );
 }

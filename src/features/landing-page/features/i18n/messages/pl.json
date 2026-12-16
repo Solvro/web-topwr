@@ -36,7 +36,8 @@
     "next": "Następne zmiany"
   },
   "Contributors": {
-    "title": "Nasi twórcy",
+    "title": "Tworzone przez studentów,",
+    "hook": "dla studentów",
     "description": "Studenci Politechniki Wrocławskiej, którzy budują to dla ciebie.",
     "starOnGithub": "Oznacz gwiazdką na GitHubie"
   },
